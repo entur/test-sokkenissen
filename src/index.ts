@@ -10,6 +10,7 @@ createServer(async (req, res) => {
     res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
   try {
     if (name === "health") return json(200, { status: "UP" });
+    if (name === "hello-world") return json(200, { message: "Hello, world!" });
     if (!name) return json(200, (await bucket.getFiles())[0].map((f) => f.name));
     const file = bucket.file(name);
     if (req.method === "PUT") return req.pipe(file.createWriteStream()).on("finish", () => json(201, { name }));

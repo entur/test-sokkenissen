@@ -65,5 +65,12 @@ jobs:
           docker logs app
           exit 1
 
-  # TODO Task 4
-  # trigger-downstream-cd:
+  trigger-downstream-cd:
+    needs: [docker-build, smoke-test] # after the image is built and has passed the smoke test
+    if: github.event_name == 'pull_request' # this workflow also runs on push, only dispatch for pull requests
+    permissions:
+      id-token: write # Required to mint an OIDC token for the dispatcher
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@f9c34ffe71ac333ff70409e7be41bf7fe94fdaa6 # v1.0.0
+    with:
+      workflow_type: deploy # Must match the allowlist key and the repository_dispatch type in the internal repo
+      target_repository: entur/test-sokkenissen-internal
