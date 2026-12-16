@@ -1,9 +1,8 @@
 name: CD
 
 on:
-  # TODO Task 1
-  #push:
-  #  branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -15,5 +14,11 @@ jobs:
     with:
       authenticate: false # the public repo has no GCP credentials
 
-  # TODO Task 1
-  # trigger-downstream-cd:
+  trigger-downstream-cd:
+    needs: [docker-build]
+    permissions:
+      id-token: write # Required to mint an OIDC token for the dispatcher
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@f9c34ffe71ac333ff70409e7be41bf7fe94fdaa6 # v1.0.0
+    with:
+      workflow_type: deploy # Must match the allowlist key and the repository_dispatch type in the internal repo
+      target_repository: entur/test-sokkenissen-internal # The internal repo that receives the dispatch
